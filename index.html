@@ -3,320 +3,358 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FileDrop</title>
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<meta name="theme-color" content="#101014">
+<title>DropLink - File Share</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#09090f;color:#f5f5fa;font-family:Arial,sans-serif}
-header{height:72px;border-bottom:1px solid #242433;display:flex;align-items:center;justify-content:space-between;padding:0 7%}
-.logo{font-size:24px;font-weight:800}.logo span{color:#a78bfa}
-main{max-width:780px;margin:55px auto;padding:20px}
-h1{font-size:35px;margin-bottom:8px}
-.muted{color:#88889b}
-.card{background:#13131d;border:1px solid #29293a;border-radius:16px;padding:24px;margin:20px 0}
-.drop{border:2px dashed #51466d;border-radius:12px;padding:42px 15px;text-align:center;cursor:pointer;transition:.25s}
-.drop:hover,.drop.over{background:#211c30;border-color:#a78bfa}
+body{margin:0;background:#101014;color:#f4f4f7;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:620px;margin:auto;padding:30px 20px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:55px}
+.logo{font-size:21px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#a78bfa}
+.status{font-size:12px;color:#aaa;background:#202027;padding:8px 12px;border-radius:30px}
+h1{font-size:32px;letter-spacing:-1.5px;margin:0 0 10px}
+.sub{color:#92929f;font-size:14px;margin-bottom:30px}
+.panel{background:#19191f;border:1px solid #292932;border-radius:18px;padding:22px;margin-bottom:16px}
+.drop{border:1px dashed #494957;border-radius:13px;padding:35px 15px;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover{border-color:#a78bfa;background:#a78bfa0a}
+.drop strong{display:block;margin-bottom:8px}
+.drop small{color:#858592}
+.file-icon{font-size:35px;margin-bottom:12px}
+.file-info{display:none;margin-top:16px;padding:13px;background:#24242c;border-radius:10px;word-break:break-all}
+.file-info strong{display:block;font-size:14px}
+.file-info small{color:#999}
 input[type=file]{display:none}
-input[type=password]{width:100%;padding:14px;background:#090910;border:1px solid #39394b;border-radius:9px;color:white;margin-top:12px}
-button{background:#8b5cf6;color:white;border:0;padding:13px 18px;border-radius:9px;cursor:pointer;font-weight:bold;transition:.2s}
-button:hover{background:#a78bfa;transform:translateY(-2px)}
-button:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.secondary{background:#303041}
-.danger{background:#a33c50}
-.row{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
-.row button{flex:1}
+.btn{border:0;border-radius:11px;padding:14px 17px;font-weight:700;width:100%;background:#9270ed;color:white;transition:.2s}
+.btn:hover{background:#a58af5;transform:translateY(-1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.secondary{background:#292932;color:#ddd}
+.btn.danger{background:#47252d;color:#ffaaaa}
+.btn+.btn{margin-top:10px}
+.linkbox{display:flex;gap:8px;margin-top:12px}
+.linkbox input{min-width:0;flex:1;background:#101014;border:1px solid #353540;border-radius:9px;padding:12px;color:#fff;font-size:12px}
+.linkbox button{border:0;background:#353044;color:#ddd;border-radius:9px;padding:0 15px}
 .hidden{display:none!important}
-.status{font-size:13px;color:#c4b5fd;margin-top:15px}
-.spinner{width:32px;height:32px;border:3px solid #393348;border-top-color:#a78bfa;border-radius:50%;animation:spin .7s linear infinite;margin:20px auto}
+.progress{height:7px;background:#30303a;border-radius:20px;overflow:hidden;margin-top:12px}
+.bar{height:100%;width:0;background:#a78bfa;transition:width .15s}
+.progress-text{display:flex;justify-content:space-between;color:#999;font-size:12px;margin-top:8px}
+.notice{color:#999;font-size:12px;line-height:1.7;margin-top:20px}
+.section-title{font-weight:700;margin-bottom:14px}
+.statusline{font-size:13px;color:#aaa;margin-top:14px}
+.statusline b{color:#c4b5fd}
+.received{background:#24242c;border-radius:12px;padding:16px;margin-top:15px}
+.received strong{display:block;overflow-wrap:anywhere}
+footer{text-align:center;color:#666;font-size:11px;margin-top:45px}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid #777;border-top-color:#c4b5fd;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:7px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.fade{animation:fade .5s ease}
-@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-progress{width:100%;height:9px;accent-color:#a78bfa}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#090910;padding:12px;border-radius:8px;color:#c4b5fd}
-footer{text-align:center;color:#666;padding:35px;font-size:12px}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.panel{animation:appear .4s ease both}
+@media(max-width:480px){.app{padding:22px 15px}h1{font-size:28px}header{margin-bottom:40px}}
 </style>
 </head>
 <body>
-
+<div class="app">
 <header>
-<div class="logo">File<span>Drop.</span></div>
-<div class="muted">PRIVATE FILE TRANSFER</div>
+ <div class="logo">Drop<span>Link</span></div>
+ <div class="status" id="topStatus">● 待機中</div>
 </header>
 
-<main class="fade">
-<h1>ファイルを共有する。</h1>
-<p class="muted">リンクを作成して、友達に送信できます。</p>
+<main>
+<h1 id="heading">ファイルを共有する。</h1>
+<div class="sub" id="description">ファイルを選んで、リンクを作成。相手に送るだけ。</div>
 
-<section class="card" id="sender">
-<h3>ファイルをアップロード</h3>
-<div class="drop" id="drop">
-<strong>ファイルを選択</strong>
-<p class="muted">またはドラッグ＆ドロップ</p>
-<input type="file" id="file">
-</div>
-<p id="filename" class="muted">ファイル未選択</p>
+<section id="sender">
+ <div class="panel">
+  <div class="section-title">ファイルを選択</div>
+  <label class="drop" for="fileInput">
+   <div class="file-icon">↑</div>
+   <strong>ファイルをここに選択</strong>
+   <small>クリックしてファイルを選択</small>
+  </label>
+  <input type="file" id="fileInput">
+  <div class="file-info" id="fileInfo">
+   <strong id="fileName"></strong>
+   <small id="fileSize"></small>
+  </div>
+ </div>
 
-<label>パスワード（任意）</label>
-<input type="password" id="password" placeholder="パスワードを設定">
-
-<div class="row">
-<button id="create">共有リンクを作成 →</button>
-</div>
-
-<div id="created" class="hidden">
-<div class="spinner"></div>
-<p id="createStatus" class="status">接続を準備しています...</p>
-<p class="muted">共有URL</p>
-<pre id="shareURL"></pre>
-<button id="copy">URLをコピー</button>
-<button class="danger" id="stop">共有を停止</button>
-</div>
+ <div class="panel">
+  <div class="section-title">共有リンク</div>
+  <button class="btn" id="createBtn">共有リンクを作成</button>
+  <div id="shareArea" class="hidden">
+   <div class="linkbox">
+    <input id="shareLink" readonly>
+    <button id="copyBtn">コピー</button>
+   </div>
+   <div class="statusline" id="connectionStatus">相手の接続を待っています。</div>
+   <button class="btn" id="sendBtn" disabled>ファイルを送信</button>
+   <div id="sendProgress" class="hidden">
+    <div class="progress"><div class="bar" id="sendBar"></div></div>
+    <div class="progress-text"><span>送信中</span><span id="sendPercent">0%</span></div>
+   </div>
+   <button class="btn danger" id="stopBtn">共有を停止</button>
+  </div>
+ </div>
 </section>
 
-<section class="card hidden" id="receiver">
-<h3>ファイルを受け取る</h3>
-<p id="receiverStatus" class="status">送信者に接続しています...</p>
-<input type="password" id="receivePassword" placeholder="パスワード">
-<button id="connect">受信を開始</button>
-<div id="receiving" class="hidden">
-<div class="spinner"></div>
-<p id="receiveName"></p>
-<progress id="progress" value="0" max="100"></progress>
-<p id="percent" class="muted">0%</p>
-</div>
-<div id="finished" class="hidden">
-<h3>受信完了 ✓</h3>
-<button id="download">ダウンロード</button>
-</div>
+<section id="receiver" class="hidden">
+ <div class="panel">
+  <div class="section-title">共有ルーム</div>
+  <div class="statusline" id="receiveStatus"><span class="spinner"></span>接続しています...</div>
+  <div id="receiveProgress" class="hidden">
+   <div class="progress"><div class="bar" id="receiveBar"></div></div>
+   <div class="progress-text"><span>受信中</span><span id="receivePercent">0%</span></div>
+  </div>
+  <div id="receivedArea" class="received hidden">
+   <strong id="receivedName"></strong>
+   <div class="statusline" id="receivedSize"></div>
+   <button class="btn" id="downloadBtn" style="margin-top:15px">ダウンロード</button>
+  </div>
+ </div>
 </section>
 
-<section class="card">
-<h3>転送状態</h3>
-<p id="globalStatus" class="status">待機中</p>
-</section>
+<div class="notice">
+※ 送信者がオンラインで共有ルームを開いている必要があります。<br>
+※ ファイルは相手の端末へ直接転送され、サーバーには保存されません。<br>
+※ TURNを使用しないため、ネットワーク環境によって接続できない場合があります。<br>
+※ 大容量ファイルは受信側のメモリ容量にも依存します。
+</div>
 </main>
+<footer>DropLink · Peer to Peer File Transfer</footer>
+</div>
 
-<footer>FileDrop. — Direct peer-to-peer sharing</footer>
+<script type="module">
+import {joinRoom} from "https://esm.run/trystero";
 
-<script>
-const $=id=>document.getElementById(id);
-let peer=null;
-let conn=null;
-let selectedFile=null;
-let active=false;
-let expectedPassword="";
-let received=[];
-let receivedSize=0;
-let receivedName="";
-let receivedType="";
-let downloadBlob=null;
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const roomId = params.get("room");
+const APP_ID = "droplink-public-file-share-v1";
+const MAX_SIZE = 500 * 1024 * 1024;
 
-function status(t){
-$("globalStatus").textContent=t;
+let room = null;
+let file = null;
+let fileAction = null;
+let connectedUsers = new Set();
+let receivedBlob = null;
+let receivedUrl = null;
+let sending = false;
+let stopped = false;
+
+function sizeText(bytes){
+ if(bytes < 1024) return bytes+" B";
+ if(bytes < 1048576) return (bytes/1024).toFixed(1)+" KB";
+ if(bytes < 1073741824) return (bytes/1048576).toFixed(1)+" MB";
+ return (bytes/1073741824).toFixed(2)+" GB";
 }
 
-function randomID(){
-return "fd-"+Array.from(crypto.getRandomValues(new Uint8Array(8)))
-.map(x=>x.toString(16).padStart(2,"0")).join("");
+function makeId(){
+ const chars="abcdefghijkmnopqrstuvwxyz23456789";
+ let result="";
+ for(let i=0;i<12;i++)result+=chars[Math.floor(Math.random()*chars.length)];
+ return result;
 }
 
-function createPeer(id){
-return new Promise((resolve,reject)=>{
-peer=new Peer(id,{
-debug:0
-});
-peer.on("open",resolve);
-peer.on("error",reject);
-});
+function setStatus(text){
+ $("topStatus").textContent="● "+text;
 }
 
-$("drop").onclick=()=>$("file").click();
-
-$("file").onchange=e=>{
-selectedFile=e.target.files[0];
-if(selectedFile)$("filename").textContent=
-selectedFile.name+" / "+(selectedFile.size/1024/1024).toFixed(2)+" MB";
-};
-
-$("drop").ondragover=e=>{
-e.preventDefault();
-$("drop").classList.add("over");
-};
-$("drop").ondragleave=()=>$("drop").classList.remove("over");
-$("drop").ondrop=e=>{
-e.preventDefault();
-$("drop").classList.remove("over");
-selectedFile=e.dataTransfer.files[0];
-if(selectedFile)$("filename").textContent=selectedFile.name;
-};
-
-$("create").onclick=async()=>{
-if(!selectedFile)return alert("ファイルを選択してください");
-$("create").disabled=true;
-$("created").classList.remove("hidden");
-status("接続を準備しています...");
-try{
-const id=randomID();
-await createPeer(id);
-active=true;
-$("createStatus").textContent="共有リンクを作成しました";
-const url=location.origin+location.pathname+"?id="+encodeURIComponent(id);
-$("shareURL").textContent=url;
-status("共有待機中");
-peer.on("connection",c=>{
-if(!active){c.close();return}
-if(conn){c.close();return}
-conn=c;
-setupSender();
-});
-}catch(e){
-alert("接続に失敗しました: "+e.message);
-$("create").disabled=false;
+function updateConnections(){
+ const count=connectedUsers.size;
+ $("connectionStatus").innerHTML=count
+  ? `<b>${count}人</b> 接続中`
+  : "相手の接続を待っています。";
+ $("sendBtn").disabled=count===0||sending||!file||stopped;
 }
-};
 
-function setupSender(){
-conn.on("open",()=>{
-status("受信者と接続しました");
-$("createStatus").textContent="接続済み。ファイルを送信できます。";
-sendFile();
-});
-conn.on("data",data=>{
-if(data.type==="password"){
-if(data.value!==$("password").value){
-conn.send({type:"denied"});
-conn.close();
-status("パスワード不一致");
+function setupRoom(id){
+ room=joinRoom({appId:APP_ID},id);
+
+ fileAction=room.makeAction("file");
+
+ room.onUserJoin(({userId})=>{
+  if(stopped)return;
+  connectedUsers.add(userId);
+  updateConnections();
+  setStatus("接続中");
+ });
+
+ room.onUserLeave(({userId})=>{
+  connectedUsers.delete(userId);
+  updateConnections();
+ });
+
+ room.onError(error=>{
+  console.error(error);
+  if(!stopped){
+   setStatus("通信エラー");
+   if($("receiveStatus"))$("receiveStatus").textContent="通信エラー: "+error.message;
+  }
+ });
+
+ fileAction.onReceive(({byteLength})=>{
+  return byteLength>=0 && byteLength<=MAX_SIZE;
+ });
+
+ fileAction.onReceiveProgress((progress)=>{
+  $("receiveProgress").classList.remove("hidden");
+  $("receiveBar").style.width=(progress*100)+"%";
+  $("receivePercent").textContent=Math.round(progress*100)+"%";
+ });
+
+ fileAction.onMessage((bytes,{metadata})=>{
+  if(stopped)return;
+
+  if(receivedUrl)URL.revokeObjectURL(receivedUrl);
+
+  const blob=new Blob([bytes],{
+   type:metadata?.type||"application/octet-stream"
+  });
+
+  receivedBlob=blob;
+  receivedUrl=URL.createObjectURL(blob);
+
+  $("receiveProgress").classList.add("hidden");
+  $("receivedArea").classList.remove("hidden");
+  $("receivedName").textContent=metadata?.name||"received-file";
+  $("receivedSize").textContent=sizeText(blob.size);
+  $("receiveStatus").textContent="受信完了";
+  setStatus("受信完了");
+ });
+}
+
+async function leaveRoom(){
+ stopped=true;
+ if(room){
+  try{await room.leave()}catch(e){console.error(e)}
+  room=null;
+ }
+ if(receivedUrl){
+  URL.revokeObjectURL(receivedUrl);
+  receivedUrl=null;
+ }
+}
+
+if(roomId){
+ $("sender").classList.add("hidden");
+ $("receiver").classList.remove("hidden");
+ $("heading").textContent="ファイルを受け取る。";
+ $("description").textContent="共有ルームに接続しています。";
+ setStatus("接続中");
+ setupRoom(roomId);
 }else{
-conn.send({type:"accepted"});
+ $("fileInput").addEventListener("change",e=>{
+  file=e.target.files[0];
+  if(!file)return;
+
+  $("fileName").textContent=file.name;
+  $("fileSize").textContent=sizeText(file.size);
+  $("fileInfo").style.display="block";
+  $("createBtn").disabled=false;
+  $("createBtn").textContent="共有リンクを作成";
+ });
+
+ $("createBtn").addEventListener("click",()=>{
+  if(!file){
+   alert("先にファイルを選択してください。");
+   return;
+  }
+
+  if(file.size>MAX_SIZE){
+   alert("このデモ版では500MBまでのファイルに対応しています。");
+   return;
+  }
+
+  const id=makeId();
+  setupRoom(id);
+
+  const url=new URL(location.href);
+  url.searchParams.set("room",id);
+  $("shareLink").value=url.href;
+
+  $("shareArea").classList.remove("hidden");
+  $("createBtn").classList.add("hidden");
+  $("fileInput").disabled=true;
+  setStatus("共有中");
+ });
+
+ $("copyBtn").addEventListener("click",async()=>{
+  try{
+   await navigator.clipboard.writeText($("shareLink").value);
+   $("copyBtn").textContent="コピー済み";
+   setTimeout(()=>$("copyBtn").textContent="コピー",1600);
+  }catch{
+   $("shareLink").select();
+   document.execCommand("copy");
+  }
+ });
+
+ $("sendBtn").addEventListener("click",async()=>{
+  if(!file||!room||sending||connectedUsers.size===0)return;
+
+  sending=true;
+  $("sendBtn").disabled=true;
+  $("sendBtn").textContent="送信中...";
+  $("sendProgress").classList.remove("hidden");
+  $("sendBar").style.width="0%";
+  $("sendPercent").textContent="0%";
+
+  try{
+   await fileAction.send(file,{
+    metadata:{
+     name:file.name,
+     type:file.type||"application/octet-stream",
+     size:file.size
+    },
+    onProgress:progress=>{
+     $("sendBar").style.width=(progress*100)+"%";
+     $("sendPercent").textContent=Math.round(progress*100)+"%";
+    }
+   });
+
+   $("sendBtn").textContent="送信完了";
+   $("sendPercent").textContent="完了";
+   setStatus("送信完了");
+  }catch(error){
+   console.error(error);
+   $("sendBtn").textContent="再送信";
+   alert("送信に失敗しました。相手の接続を確認してください。");
+  }
+
+  sending=false;
+  updateConnections();
+ });
+
+ $("stopBtn").addEventListener("click",async()=>{
+  if(!confirm("共有を停止しますか？"))return;
+  await leaveRoom();
+  history.replaceState(null,"",location.pathname);
+  $("shareArea").classList.add("hidden");
+  $("createBtn").classList.remove("hidden");
+  $("fileInput").disabled=false;
+  $("createBtn").textContent="もう一度共有する";
+  $("sendBtn").textContent="ファイルを送信";
+  setStatus("停止");
+ });
 }
-}
+
+$("downloadBtn").addEventListener("click",()=>{
+ if(!receivedBlob)return;
+
+ const a=document.createElement("a");
+ a.href=receivedUrl;
+ a.download=$("receivedName").textContent;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
 });
-conn.on("close",()=>status("受信者との接続が終了しました"));
-}
 
-async function sendFile(){
-if(!conn||!conn.open||!selectedFile)return;
-conn.send({
-type:"meta",
-name:selectedFile.name,
-size:selectedFile.size,
-mime:selectedFile.type
+window.addEventListener("beforeunload",()=>{
+ if(room)room.leave();
+ if(receivedUrl)URL.revokeObjectURL(receivedUrl);
 });
-const chunkSize=48*1024;
-let offset=0;
-while(offset<selectedFile.size&&active&&conn.open){
-if(conn.dataChannel&&conn.dataChannel.bufferedAmount>1024*1024){
-await new Promise(r=>{
-const dc=conn.dataChannel;
-dc.bufferedAmountLowThreshold=256*1024;
-dc.onbufferedamountlow=r;
-});
-}
-const buffer=await selectedFile.slice(offset,offset+chunkSize).arrayBuffer();
-conn.send(buffer);
-offset+=buffer.byteLength;
-}
-if(conn.open){
-conn.send({type:"end"});
-status("送信完了");
-}
-}
-
-$("copy").onclick=async()=>{
-try{
-await navigator.clipboard.writeText($("shareURL").textContent);
-$("copy").textContent="コピーしました ✓";
-}catch{
-prompt("URLをコピーしてください",$("shareURL").textContent);
-}
-};
-
-$("stop").onclick=()=>{
-active=false;
-if(conn)conn.close();
-if(peer)peer.destroy();
-$("created").classList.add("hidden");
-$("create").disabled=false;
-status("共有を停止しました");
-};
-
-const target=new URLSearchParams(location.search).get("id");
-
-if(target){
-$("sender").classList.add("hidden");
-$("receiver").classList.remove("hidden");
-status("送信者を検索中...");
-createPeer().then(()=>{
-status("送信者に接続中...");
-conn=peer.connect(target,{reliable:true});
-conn.on("open",()=>{
-status("送信者に接続しました");
-$("receiverStatus").textContent="接続しました。パスワードを入力してください。";
-});
-conn.on("data",handleReceive);
-conn.on("error",e=>status("接続エラー: "+e.message));
-}).catch(e=>{
-$("receiverStatus").textContent="接続に失敗しました: "+e.message;
-});
-}
-
-$("connect").onclick=()=>{
-if(!conn||!conn.open)return alert("送信者がオンラインではありません");
-expectedPassword=$("receivePassword").value;
-conn.send({type:"password",value:expectedPassword});
-$("connect").disabled=true;
-};
-
-function handleReceive(data){
-if(data.type==="denied"){
-alert("パスワードが違います");
-$("connect").disabled=false;
-return;
-}
-if(data.type==="accepted"){
-$("receiverStatus").textContent="認証成功";
-return;
-}
-if(data.type==="meta"){
-received=[];
-receivedSize=data.size;
-receivedName=data.name;
-receivedType=data.mime||"application/octet-stream";
-$("receiveName").textContent=receivedName;
-$("receiving").classList.remove("hidden");
-return;
-}
-if(data.type==="end"){
-downloadBlob=new Blob(received,{type:receivedType});
-$("receiving").classList.add("hidden");
-$("finished").classList.remove("hidden");
-status("ダウンロード準備完了");
-return;
-}
-if(data instanceof ArrayBuffer||data instanceof Blob){
-received.push(data);
-let total=received.reduce((sum,x)=>sum+(x.size||x.byteLength),0);
-let p=receivedSize?Math.min(100,total/receivedSize*100):0;
-$("progress").value=p;
-$("percent").textContent=p.toFixed(1)+"%";
-}
-}
-
-$("download").onclick=()=>{
-if(!downloadBlob)return;
-$("download").disabled=true;
-$("download").textContent="準備中...";
-setTimeout(()=>{
-const url=URL.createObjectURL(downloadBlob);
-const a=document.createElement("a");
-a.href=url;
-a.download=receivedName;
-a.click();
-setTimeout(()=>URL.revokeObjectURL(url),30000);
-$("download").textContent="ダウンロード完了 ✓";
-},1200);
-};
 </script>
 </body>
 </html>
